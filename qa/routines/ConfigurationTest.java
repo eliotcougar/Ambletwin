@@ -33,38 +33,38 @@ final class ConfigurationTest {
         }
     }
 
-    // Exported through the Android document picker in Geolife 0.11.0 using a synthetic routine.
-    private static void importGeolife() throws Exception {
+    // Exported through the Android document picker using a synthetic routine.
+    private static void importVersionOne() throws Exception {
         Context dest = new Context();
-        try (var in = ConfigurationTest.class.getResourceAsStream("/fixtures/geolife-0.11.0.json")) {
-            check(in != null, "missing Geolife fixture");
+        try (var in = ConfigurationTest.class.getResourceAsStream("/fixtures/chicago-v1.json")) {
+            check(in != null, "missing Version 1 fixture");
             var file = ConfigurationBackup.read(in);
             check(file.locations == 7 && file.intervals == 2 && file.drives == 1
-                    && file.changes == 1 && file.visits == 1 && file.home.equals("Home"), "Geolife preview");
-            check(file.replace(dest), "Geolife import");
+                    && file.changes == 1 && file.visits == 1 && file.home.equals("Home"), "Version 1 preview");
+            check(file.replace(dest), "Version 1 import");
         }
         check("A".equals(LocationLibrary.selectedId(dest)) && "A".equals(FlexibleStore.home(dest))
                 && MockTarget.load(dest).radiusMeters() == 160 && LocationLibrary.radiusIntervalMinutes(dest) == 8,
-                "Geolife selected radius and Home");
+                "Version 1 selected radius and Home");
         var group = LocationLibrary.find(dest, "G").group();
-        check(group.weight("C") == 3 && group.avoid() == 1 && group.ids().equals(List.of("C","D")), "Geolife Group");
+        check(group.weight("C") == 3 && group.avoid() == 1 && group.ids().equals(List.of("C","D")), "Version 1 Group");
         var visit = FlexibleStore.visits(dest).get(0);
         check(visit.location().equals("G") && visit.chance() == 95 && visit.returnHome()
-                && visit.groupStops().equals(new FlexibleStore.GroupStops(40,2)), "Geolife multi-stop visit");
+                && visit.groupStops().equals(new FlexibleStore.GroupStops(40,2)), "Version 1 multi-stop visit");
         check(ScheduleStore.workdays(dest) == 63 && ScheduleStore.entries(dest).get(0).zone().equals(ZoneId.of("America/Chicago"))
                 && DayChanges.load(dest).get(java.time.LocalDate.of(2026,12,16), "office").fixed().endMinute() == 690,
-                "Geolife dated edit and workdays");
+                "Version 1 dated edit and workdays");
         check(ScheduleStore.loadFixedPlan(dest).drives().containsKey(new SchedulePlan.PairId("breakfast", "office"))
-                && LocationLibrary.find(dest,"S").target().route().points().size() > 2, "Geolife offline drives");
+                && LocationLibrary.find(dest,"S").target().route().points().size() > 2, "Version 1 offline drives");
         JSONObject copy = new JSONObject(export(dest));
         check(copy.getString("format").equals("geolife.configuration") && copy.getInt("version") == 1
                 && copy.getJSONArray("roads").length() == 10 && copy.getBoolean("weekRoutes")
                 && !dest.values.containsKey("resume_session"), "interoperable re-export without playback");
-        System.out.println("Geolife 0.11.0 import and re-export passed.");
+        System.out.println("Version 1 import and re-export passed.");
     }
 
     static void run() throws Exception {
-        importGeolife();
+        importVersionOne();
         Context c = fixture();
         c.values.put("flexible_seed", Long.MIN_VALUE + 7);
         c.values.put("group_pick_seed", Long.MAX_VALUE);

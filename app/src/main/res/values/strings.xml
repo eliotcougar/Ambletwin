@@ -405,7 +405,7 @@
     <string name="configuration_privacy">The JSON file contains precise locations and times. It is unencrypted. Choose a private folder.</string>
     <string name="configuration_export">Export configuration</string>
     <string name="configuration_restore">Restore from a file</string>
-    <string name="configuration_restore_detail">Choose an Ambletwin or Geolife backup to review it. Import replaces your current setup. Export a copy first if you want to keep it.</string>
+    <string name="configuration_restore_detail">Choose a backup to review it. Import replaces your current setup. Export a copy first if you want to keep it.</string>
     <string name="configuration_import">Import configuration</string>
     <string name="configuration_preview">Replace configuration?</string>
     <string name="configuration_details">Backup from %1$s\n\n%2$s\nScheduled drives  ·  %3$d\nOne-time changes  ·  %4$d\nHome  ·  %5$s\n\nThis replaces the library, schedule and settings on this device. Playback stays off. Missing roads may be requested from the routing service.</string>

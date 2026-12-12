@@ -7,8 +7,8 @@
 <p align="center"><strong>A mock location app for Android that follows a daily routine.</strong></p>
 
 <p align="center">
+  <a href="https://github.com/eliotcougar/Ambletwin/releases/latest">Download APK</a> ·
   <a href="#get-started">Get started</a> ·
-  <a href="#moving-from-geolife">Move from Geolife</a> ·
   <a href="docs/guide.md">User guide</a> ·
   <a href="#build-from-source">Build from source</a>
 </p>
@@ -47,22 +47,18 @@ Give a favorite café more weight, avoid recent picks, or allow a second stop. O
 
 Ambletwin runs on **Android 8.0 or later**. It has no ads and requires no account.
 
-1. [Build the APK](#build-from-source) and install it on your device.
+1. Download the universal APK from the [latest release](https://github.com/eliotcougar/Ambletwin/releases/latest) and install it on your device.
 2. Enable Developer options by tapping **Build number** seven times in Android’s **About phone** settings.
 3. Open **Developer options → Select mock location app** and choose **Ambletwin**. Keep Android Location enabled.
 4. Choose **Manual** for a pin or **Schedule** for a routine, then turn on the switch. Tap **Stop** in the ongoing notification to finish.
 
 Android marks these locations as mock. Apps may choose how to handle them. Playback runs in a foreground service. Deep sleep can delay scheduled transitions.
 
-## Moving from Geolife
+## Back up a routine
 
-Ambletwin has its own Android application ID, `io.github.eliotcougar.ambletwin`. You can keep both apps installed during the move.
+Choose **Menu → Configuration → Export configuration** to save a JSON file with your locations, Groups, routes, schedules and settings. You can export while playback is running.
 
-1. In **Geolife 0.11.0**, open **Menu → Configuration → Export configuration**. Save the JSON file privately, then switch off Geolife.
-2. In Ambletwin, open **Menu → Configuration → Import configuration**. Choose the file, check the counts and Home, then tap **Replace**. Export any existing Ambletwin setup first if you want to keep it.
-3. Select **Ambletwin** as Android’s mock location app. Check your library and schedule before starting playback.
-
-The backup preserves locations, Groups, roads, rules, dated edits and settings. Playback stays off after import. Android permissions and the position within an active trip stay with the original installation. See [export and import](docs/guide.md#export-and-import) for details.
+To restore a backup, stop playback, choose **Import configuration** and review the preview before tapping **Replace**. Export your current setup first if you want to keep it. Playback stays off after import. See [export and import](docs/guide.md#export-and-import) for details.
 
 ## Privacy and offline use
 
@@ -85,7 +81,7 @@ Use JDK 17 or later and Android SDK Platform 37. Set `ANDROID_HOME` or open the 
 
 On Windows, use `.\gradlew.bat` in PowerShell. The installable APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A fresh checkout uses your local Android debug key. To update an existing installation in place, use the same signing key.
 
-After the debug build, run `.\qa\routines\test.ps1` on Windows with Android Studio installed. The desktop suite tests planning, Group selection, route previews, damaged backups and [a Geolife 0.11.0 export](qa/routines/fixtures/geolife-0.11.0.json) with a fictional Chicago routine. The tests run without a phone or network.
+After the debug build, run `.\qa\routines\test.ps1` on Windows with Android Studio installed. The desktop suite tests planning, Group selection, route previews, damaged backups and [a sample backup](qa/routines/fixtures/chicago-v1.json) with a fictional Chicago routine. The tests run without a phone or network.
 
 ## Data credits
 

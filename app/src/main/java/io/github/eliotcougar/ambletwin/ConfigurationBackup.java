@@ -17,7 +17,7 @@ import java.util.Map;
 
 /** Portable, versioned document. The format identifier is independent of the launcher name. */
 final class ConfigurationBackup {
-    // Keep v1 interchangeable with Geolife 0.11.0, even for newly exported files.
+    // Keep the original v1 identifier so existing backups and readers stay compatible.
     private static final String FORMAT = "geolife.configuration";
     private static final int VERSION = 1;
     private static final int MAX_BYTES = 16 * 1024 * 1024;
