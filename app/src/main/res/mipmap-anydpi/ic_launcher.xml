@@ -1,0 +1,10 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_trails_background" />
+    <!-- Scale the original 108-unit artwork to the launcher's 72-unit visible area. -->
+    <foreground>
+        <inset android:drawable="@drawable/ic_twin_trails" android:inset="16.6667%" />
+    </foreground>
+    <monochrome>
+        <inset android:drawable="@drawable/ic_notification" android:inset="16.6667%" />
+    </monochrome>
+</adaptive-icon>

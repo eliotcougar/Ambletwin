@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application' version '9.3.2'
+}
+
+android {
+    namespace = 'io.github.eliotcougar.ambletwin'
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = 'io.github.eliotcougar.ambletwin'
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 30
+        versionName = '0.12.0'
+    }
+
+    // A public checkout uses the Android SDK's local debug key. Never ship a shared key.
+    def localKey = rootProject.file('.signing/android.keystore')
+    if (localKey.isFile()) {
+        signingConfigs.debug.storeFile = localKey
+        buildTypes.release.signingConfig = signingConfigs.debug
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Compress the native renderers so the universal APK is easier to transfer.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-location:21.4.0'
+    implementation 'org.maplibre.gl:android-sdk-vulkan-opengl:13.5.5'
+}

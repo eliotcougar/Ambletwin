@@ -1,0 +1,14 @@
+/.gradle/
+/.idea/
+/.signing/
+/local.properties
+**/build/
+**/.cxx/
+**/.externalNativeBuild/
+*.keystore
+*.jks
+*.apk
+*.aab
+*.iml
+/icon-concepts/
+/naming/

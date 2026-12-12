@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+<title>Twin Trails</title>
+<defs>
+<linearGradient id="bg01" x1=".22" y1="0" x2=".72" y2="1">
+<stop stop-color="#126257"/>
+<stop offset="1" stop-color="#052c34"/>
+</linearGradient>
+</defs>
+<rect width="108" height="108" rx="26" fill="url(#bg01)"/>
+<path fill="none" stroke="#65f5be" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M24 72V59 Q24 44 39 44H50 Q64 44 64 30V25"/>
+<path fill="none" stroke="#edfff8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M44 83V78Q44 64 58 64H69Q84 64 84 49V36"/>
+<circle cx="24" cy="72" r="9" fill="#65f5be"/>
+<circle cx="84" cy="36" r="9" fill="#edfff8"/>
+</svg>
