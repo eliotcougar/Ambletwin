@@ -21,9 +21,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Ambletwin"
         android:usesCleartextTraffic="false">
-        <activity android:name=".LocationLibraryActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ScheduleActivity" android:exported="false" />
-        <activity android:name=".ConfigurationActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

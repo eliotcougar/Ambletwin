@@ -28,7 +28,7 @@ Set a pin, walk around a neighborhood, or plan an entire week. Ambletwin connect
 Suppose work ends at noon. You want to arrive at a café between **12:15 and 1:15**, stay **30–40 minutes**, then drive home.
 
 1. Save your cafés in the **Location library** and put them in a Group called **Lunch spots**.
-2. In **Schedule → Add visit**, choose the Group, set the arrival window and stay range, then choose **Return Home**.
+2. In **Schedule → Add → Add visit**, choose the Group, set the arrival window and stay range, then choose **Return Home**.
 3. Open **Day plan** to see which café fits and when to leave. Choose **Menu → Show week routes** on the map to see the drives for the next seven days.
 
 Give a favorite café more weight, avoid recent picks, or allow a second stop. Once the drive starts, the destination stays fixed for that outing.
@@ -73,11 +73,13 @@ The library and schedule are stored on the device. Backups are **unencrypted** a
 
 ## Build from source
 
-Use JDK 17 or later and Android SDK Platform 37. Set `ANDROID_HOME` or open the project in Android Studio.
+Use JDK 17 or later and Android SDK Platform 37.1. Set `ANDROID_HOME` or open the project in Android Studio.
 
 ```sh
-./gradlew :app:assembleDebug :app:lintDebug
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
+
+The app is written in Kotlin with Jetpack Compose and Material 3. Compose hosts the native MapLibre map through `AndroidView`. The foreground service and scheduler run independently of the UI.
 
 On Windows, use `.\gradlew.bat` in PowerShell. The installable APK is written to `app/build/outputs/apk/debug/app-debug.apk`. A fresh checkout uses your local Android debug key. To update an existing installation in place, use the same signing key.
 

@@ -16,12 +16,12 @@ import static io.github.eliotcougar.ambletwin.RoutineTest.*;
 final class ConfigurationTest {
     private static String export(Context context) throws Exception {
         var out = new ByteArrayOutputStream();
-        ConfigurationBackup.capture(context).write(out);
+        ConfigurationBackup.Companion.capture(context).write(out);
         return out.toString(StandardCharsets.UTF_8);
     }
 
     private static ConfigurationBackup read(String json) throws Exception {
-        return ConfigurationBackup.read(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return ConfigurationBackup.Companion.read(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
     }
 
     private static void reject(String json) throws Exception {
@@ -38,24 +38,24 @@ final class ConfigurationTest {
         Context dest = new Context();
         try (var in = ConfigurationTest.class.getResourceAsStream("/fixtures/chicago-v1.json")) {
             check(in != null, "missing Version 1 fixture");
-            var file = ConfigurationBackup.read(in);
-            check(file.locations == 7 && file.intervals == 2 && file.drives == 1
-                    && file.changes == 1 && file.visits == 1 && file.home.equals("Home"), "Version 1 preview");
+            var file = ConfigurationBackup.Companion.read(in);
+            check(file.getLocations() == 7 && file.getIntervals() == 2 && file.getDrives() == 1
+                    && file.getChanges() == 1 && file.getVisits() == 1 && file.getHome().equals("Home"), "Version 1 preview");
             check(file.replace(dest), "Version 1 import");
         }
-        check("A".equals(LocationLibrary.selectedId(dest)) && "A".equals(FlexibleStore.home(dest))
-                && MockTarget.load(dest).radiusMeters() == 160 && LocationLibrary.radiusIntervalMinutes(dest) == 8,
+        check("A".equals(LocationLibrary.INSTANCE.selectedId(dest)) && "A".equals(FlexibleStore.INSTANCE.home(dest))
+                && MockTarget.Companion.load(dest).getRadiusMeters() == 160 && LocationLibrary.INSTANCE.radiusIntervalMinutes(dest) == 8,
                 "Version 1 selected radius and Home");
-        var group = LocationLibrary.find(dest, "G").group();
-        check(group.weight("C") == 3 && group.avoid() == 1 && group.ids().equals(List.of("C","D")), "Version 1 Group");
-        var visit = FlexibleStore.visits(dest).get(0);
-        check(visit.location().equals("G") && visit.chance() == 95 && visit.returnHome()
-                && visit.groupStops().equals(new FlexibleStore.GroupStops(40,2)), "Version 1 multi-stop visit");
-        check(ScheduleStore.workdays(dest) == 63 && ScheduleStore.entries(dest).get(0).zone().equals(ZoneId.of("America/Chicago"))
-                && DayChanges.load(dest).get(java.time.LocalDate.of(2026,12,16), "office").fixed().endMinute() == 690,
+        var group = LocationLibrary.INSTANCE.find(dest, "G").getGroup();
+        check(group.weight("C") == 3 && group.getAvoid() == 1 && group.getIds().equals(List.of("C","D")), "Version 1 Group");
+        var visit = FlexibleStore.INSTANCE.visits(dest).get(0);
+        check(visit.getLocation().equals("G") && visit.getChance() == 95 && visit.getReturnHome()
+                && visit.getGroupStops().equals(new FlexibleStore.GroupStops(40,2)), "Version 1 multi-stop visit");
+        check(ScheduleStore.INSTANCE.workdays(dest) == 63 && ScheduleStore.INSTANCE.entries(dest).get(0).getZone().equals(ZoneId.of("America/Chicago"))
+                && DayChanges.Companion.load(dest).get(java.time.LocalDate.of(2026,12,16), "office").getFixed().getEndMinute() == 690,
                 "Version 1 dated edit and workdays");
-        check(ScheduleStore.loadFixedPlan(dest).drives().containsKey(new SchedulePlan.PairId("breakfast", "office"))
-                && LocationLibrary.find(dest,"S").target().route().points().size() > 2, "Version 1 offline drives");
+        check(ScheduleStore.INSTANCE.loadFixedPlan(dest).drives().containsKey(new SchedulePlan.PairId("breakfast", "office"))
+                && LocationLibrary.INSTANCE.find(dest,"S").getTarget().getRoute().points().size() > 2, "Version 1 offline drives");
         JSONObject copy = new JSONObject(export(dest));
         check(copy.getString("format").equals("geolife.configuration") && copy.getInt("version") == 1
                 && copy.getJSONArray("roads").length() == 10 && copy.getBoolean("weekRoutes")
@@ -63,7 +63,24 @@ final class ConfigurationTest {
         System.out.println("Version 1 import and re-export passed.");
     }
 
+    private static void checkCommitResult() {
+        var context = new Context();
+        var prefs = Place.Companion.preferences(context);
+        context.failNextCommit = true;
+        var failures = new ArrayList<String>();
+        PreferencesKt.commitOrElse(prefs.edit().putString("queue", "first"), () -> {
+            failures.add("first");
+            return kotlin.Unit.INSTANCE;
+        });
+        check(failures.equals(List.of("first")), "synchronous save reports a failed commit");
+        PreferencesKt.commitOrElse(prefs.edit().putString("queue", "second"), () -> {
+            throw new AssertionError("successful retry reported a failure");
+        });
+        check("second".equals(prefs.getString("queue", null)), "synchronous save succeeds on retry");
+    }
+
     static void run() throws Exception {
+        checkCommitResult();
         importVersionOne();
         Context c = fixture();
         c.values.put("flexible_seed", Long.MIN_VALUE + 7);
@@ -72,31 +89,31 @@ final class ConfigurationTest {
         c.values.put("notification_prompt_shown", true);
         c.values.put("resume_session", true);
         c.values.put("manual_recent_G", "A,B");
-        LocationLibrary.save(c, "A", new MockTarget(new Place(a.latitude(), a.longitude(), "Дом 🏠"), 200), true);
-        LocationLibrary.saveGroup(c, "G", new LocationLibrary.Group("Cafés", List.of("A","B"), Map.of("A", 4), 1));
+        LocationLibrary.INSTANCE.save(c, "A", new MockTarget(new Place(a.getLatitude(), a.getLongitude(), "Дом 🏠"), 200), true);
+        LocationLibrary.INSTANCE.saveGroup(c, "G", LocationLibrary.Group.Companion.invoke("Cafés", List.of("A","B"), Map.of("A", 4), 1));
         RoadRoute route = new RoadRoute(a, b, geometry, 61000);
-        LocationLibrary.save(c, "R", new MockTarget(new Place(route.first().latitude(), route.first().longitude(), "Drive"), 0, route), false);
-        ScheduleStore.save(c, new SchedulePlan.Entry("early", "A", 60, 120, ZoneId.of("Europe/Paris"), ScheduleDays.WORKDAYS));
-        ScheduleStore.save(c, fixed("late", "B", 120, 180));
+        LocationLibrary.INSTANCE.save(c, "R", new MockTarget(new Place(route.getFirst().getLatitude(), route.getFirst().getLongitude(), "Drive"), 0, route), false);
+        ScheduleStore.INSTANCE.save(c, new SchedulePlan.Entry("early", "A", 60, 120, ZoneId.of("Europe/Paris"), ScheduleDays.Companion.getWORKDAYS()));
+        ScheduleStore.INSTANCE.save(c, fixed("late", "B", 120, 180));
         c.values.put("schedule_drives", new JSONArray().put(new JSONObject().put("from","early").put("to","late").put("route","R")).toString());
-        ScheduleStore.setEnabled(c, true);
-        ScheduleStore.setWorkdays(c, 85);
-        LocationLibrary.setRadiusIntervalMinutes(c, 9);
-        FlexibleStore.Visit lunch = new FlexibleStore.Visit("lunch","G",720,780,30,45, ScheduleDays.WEEKENDS,
+        ScheduleStore.INSTANCE.setEnabled(c, true);
+        ScheduleStore.INSTANCE.setWorkdays(c, 85);
+        LocationLibrary.INSTANCE.setRadiusIntervalMinutes(c, 9);
+        FlexibleStore.Visit lunch = new FlexibleStore.Visit("lunch","G",720,780,30,45, ScheduleDays.Companion.getWEEKENDS(),
                 false, now.toEpochMilli(), "B", 75, 2, new FlexibleStore.GroupStops(60,2));
-        FlexibleStore.save(c, lunch, "A");
-        DayChanges.update(c, today, "lunch", new DayChanges.Change(null, lunch));
-        DayChanges.update(c, today, "early", new DayChanges.Change(null, null));
-        DayChanges.regenerate(c, today, now);
+        FlexibleStore.INSTANCE.save(c, lunch, "A");
+        DayChanges.Companion.update(c, today, "lunch", new DayChanges.Change(null, lunch));
+        DayChanges.Companion.update(c, today, "early", new DayChanges.Change(null, null));
+        DayChanges.Companion.regenerate(c, today, now);
         var stale = new Place(54.0, 0, "Deleted location");
         c.values.put("flexible_roads", new JSONArray().put(path(a,b)).put(path(b,a)).put(path(a,stale)).toString());
         String json = export(c);
         check(!json.contains("resume_session") && !json.contains("manual_recent") && !json.contains("notification_prompt")
                 && !json.contains("Deleted location"), "no session, device state or stale road exported");
         ConfigurationBackup copy = read(json);
-        check(copy.locations == 4 && copy.drives == 1 && copy.visits == 1 && copy.changes == 2 && copy.intervals == 2, "preview counts");
+        check(copy.getLocations() == 4 && copy.getDrives() == 1 && copy.getVisits() == 1 && copy.getChanges() == 2 && copy.getIntervals() == 2, "preview counts");
         Context dest = new Context();
-        LocationLibrary.save(dest, "old", new MockTarget(b, 50), true);
+        LocationLibrary.INSTANCE.save(dest, "old", new MockTarget(b, 50), true);
         dest.values.put("manual_recent_old","A");
         dest.values.put("group_picks","previous");
         dest.values.put("flexible_queue","previous");
@@ -109,19 +126,19 @@ final class ConfigurationTest {
         check(!dest.values.containsKey("manual_recent_old") && !dest.values.containsKey("group_picks")
                 && !dest.values.containsKey("resume_session") && !dest.values.containsKey("flexible_queue")
                 && Boolean.FALSE.equals(dest.values.get("notification_prompt_shown")), "device and runtime state");
-        check("A".equals(FlexibleStore.home(dest)) && "A".equals(LocationLibrary.selectedId(dest))
-                && MockTarget.load(dest).radiusMeters() == 200 && LocationLibrary.find(dest,"old") == null, "replace and selected radius");
-        check(LocationLibrary.find(c,"G").equals(LocationLibrary.find(dest,"G")) && FlexibleStore.visits(dest).equals(List.of(lunch)), "group and visit");
-        check(ScheduleStore.entries(c).equals(ScheduleStore.entries(dest)) && ScheduleStore.enabled(dest)
-                && ScheduleStore.workdays(dest) == 85 && LocationLibrary.radiusIntervalMinutes(dest) == 9
+        check("A".equals(FlexibleStore.INSTANCE.home(dest)) && "A".equals(LocationLibrary.INSTANCE.selectedId(dest))
+                && MockTarget.Companion.load(dest).getRadiusMeters() == 200 && LocationLibrary.INSTANCE.find(dest,"old") == null, "replace and selected radius");
+        check(LocationLibrary.INSTANCE.find(c,"G").equals(LocationLibrary.INSTANCE.find(dest,"G")) && FlexibleStore.INSTANCE.visits(dest).equals(List.of(lunch)), "group and visit");
+        check(ScheduleStore.INSTANCE.entries(c).equals(ScheduleStore.INSTANCE.entries(dest)) && ScheduleStore.INSTANCE.enabled(dest)
+                && ScheduleStore.INSTANCE.workdays(dest) == 85 && LocationLibrary.INSTANCE.radiusIntervalMinutes(dest) == 9
                 && Boolean.TRUE.equals(dest.values.get("show_week_routes")), "schedule and settings");
-        check(DayChanges.load(c).edits.equals(DayChanges.load(dest).edits) && DayChanges.load(c).salt(today) == DayChanges.load(dest).salt(today)
-                && FlexibleStore.seed(dest) == Long.MIN_VALUE + 7 && (long)dest.values.get("group_pick_seed") == Long.MAX_VALUE, "preserve exact seeds and overrides");
-        check(LocationLibrary.find(dest,"R").target().route().id().equals(route.id()) && !new FlexibleRoads(dest,null).missing()
+        check(DayChanges.Companion.load(c).getEdits().equals(DayChanges.Companion.load(dest).getEdits()) && DayChanges.Companion.load(c).salt(today) == DayChanges.Companion.load(dest).salt(today)
+                && FlexibleStore.INSTANCE.seed(dest) == Long.MIN_VALUE + 7 && (long)dest.values.get("group_pick_seed") == Long.MAX_VALUE, "preserve exact seeds and overrides");
+        check(LocationLibrary.INSTANCE.find(dest,"R").getTarget().getRoute().getId().equals(route.getId()) && !new FlexibleRoads(dest,null).missing()
                 && new JSONArray((String)dest.values.get("flexible_roads")).length() == 2, "offline routes");
-        check(read(export(new Context())).replace(dest) && LocationLibrary.entries(dest).isEmpty()
-                && MockTarget.load(dest) == null && FlexibleStore.home(dest) == null && !ScheduleStore.enabled(dest)
-                && !FlexibleStore.present(dest) && !ScheduleStore.hasDrives(dest), "empty restore clears old fields");
+        check(read(export(new Context())).replace(dest) && LocationLibrary.INSTANCE.entries(dest).isEmpty()
+                && MockTarget.Companion.load(dest) == null && FlexibleStore.INSTANCE.home(dest) == null && !ScheduleStore.INSTANCE.enabled(dest)
+                && !FlexibleStore.INSTANCE.present(dest) && !ScheduleStore.INSTANCE.hasDrives(dest), "empty restore clears old fields");
 
         reject("{}");
         reject(json.substring(0, json.length() - 1));
